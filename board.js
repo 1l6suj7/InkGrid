@@ -91,7 +91,10 @@ function bounds(s) {
       },
       [u, v, u, v],
     );
-    return pad(rect, s.t === "arrow" ? Math.max(12, s.w * 4) : s.w / 2);
+    const radius = s.t === "arrow" ? Math.max(12, s.w * 4) : s.w / 2;
+    const dx = radius * Math.hypot(m.a, m.c),
+      dy = radius * Math.hypot(m.b, m.d);
+    return [rect[0] - dx, rect[1] - dy, rect[2] + dx, rect[3] + dy];
   }
   const center = mapPoint(m, [(l + r) / 2, (t + b) / 2]);
   const w = (r - l) / 2,
@@ -105,7 +108,8 @@ function bounds(s) {
 const all = (list) => list.map(bounds).reduce(combine);
 const menu = $("transformMenu");
 function selectionFrame() {
-  const rect = pad(all([...selected]), 6 / z);
+  const content = all([...selected]);
+  const rect = pad(content, 6 / z);
   const [l, t, r, b] = rect,
     cx = (l + r) / 2,
     cy = (t + b) / 2;
@@ -113,12 +117,79 @@ function selectionFrame() {
     t * z + y - 42 <
     document.querySelector("nav").getBoundingClientRect().bottom;
   const edge = below ? b : t;
-  return { rect, cx, cy, edge, handle: [cx, edge + (below ? 32 : -32) / z] };
+  return {
+    rect,
+    content,
+    cx,
+    cy,
+    edge,
+    handle: [cx, edge + (below ? 32 : -32) / z],
+  };
 }
-function handleAt(p) {
-  if (!selected.size) return false;
-  const [a, b] = selectionFrame().handle;
-  return Math.hypot(p[0] - a, p[1] - b) * z <= 14;
+function grips({ rect: [l, t, r, b], cx, cy }) {
+  const result = [];
+  for (const i of [-1, 0, 1])
+    for (const j of [-1, 0, 1]) {
+      if (!i && !j) continue;
+      if ((!i && (r - l) * z < 24) || (!j && (b - t) * z < 24)) continue;
+      const cursor = !i
+        ? "ns-resize"
+        : !j
+          ? "ew-resize"
+          : i === j
+            ? "nwse-resize"
+            : "nesw-resize";
+      result.push({
+        i,
+        j,
+        u: i < 0 ? l : i ? r : cx,
+        v: j < 0 ? t : j ? b : cy,
+        cursor,
+      });
+    }
+  return result;
+}
+function handleAt([x0, y0]) {
+  if (!selected.size) return;
+  const frame = selectionFrame();
+  const [a, b] = frame.handle;
+  if (Math.hypot(x0 - a, y0 - b) * z <= 14)
+    return { kind: "rotate", cursor: "grab", frame };
+  const grip = grips(frame).find(
+    ({ u, v }) => Math.max(Math.abs(x0 - u), Math.abs(y0 - v)) * z <= 6,
+  );
+  if (grip) return { kind: "resize", frame, ...grip };
+}
+function resizeSelection(dx, dy, locked) {
+  const {
+    frame: {
+      content: [l, t, r, b],
+    },
+    base,
+    i,
+    j,
+  } = drag;
+  const w = Math.max(r - l, 1e-9),
+    h = Math.max(b - t, 1e-9);
+  // The six-pixel selection padding stays fixed while the drawing scales.
+  const ax = i < 0 ? r : l,
+    ay = j < 0 ? b : t;
+  const minX = Math.min(1, 2 / (z * w)),
+    minY = Math.min(1, 2 / (z * h));
+  let sx = Math.max(minX, 1 + (i * dx) / w),
+    sy = Math.max(minY, 1 + (j * dy) / h);
+  if (locked && i && j) {
+    sx = sy = Math.max(
+      minX,
+      minY,
+      1 + (i * dx * w + j * dy * h) / (w * w + h * h),
+    );
+  }
+  const op = new DOMMatrix([sx, 0, 0, sy, ax * (1 - sx), ay * (1 - sy)]);
+  if (sx !== 1 || sy !== 1 || drag.changed) {
+    applyTransform(base, op);
+    drag.changed = true;
+  }
 }
 function drawSelection() {
   const rotating = drag?.kind === "rotate";
@@ -143,11 +214,10 @@ function drawSelection() {
   ctx.lineTo(hx, hy);
   ctx.stroke();
   ctx.fillStyle = "#202c40";
-  for (const a of [l, r])
-    for (const b0 of [t, b]) {
-      ctx.fillRect(a - 3 / z, b0 - 3 / z, 6 / z, 6 / z);
-      ctx.strokeRect(a - 3 / z, b0 - 3 / z, 6 / z, 6 / z);
-    }
+  for (const { u, v } of grips({ rect: [l, t, r, b], cx, cy })) {
+    ctx.fillRect(u - 3.5 / z, v - 3.5 / z, 7 / z, 7 / z);
+    ctx.strokeRect(u - 3.5 / z, v - 3.5 / z, 7 / z, 7 / z);
+  }
   ctx.translate(hx, hy);
   ctx.scale(1 / z, 1 / z);
   ctx.beginPath();
@@ -172,6 +242,9 @@ function transformGroup({ cx, cy }, base, degrees, flip) {
     .rotate(degrees)
     .scale(flip === "x" ? -1 : 1, flip === "y" ? -1 : 1)
     .translate(-cx, -cy);
+  applyTransform(base, op);
+}
+function applyTransform(base, op) {
   for (const [s, m] of base) {
     const { a, b, c, d, e, f } = op.multiply(m);
     s.matrix = [a, b, c, d, e, f];
@@ -280,12 +353,18 @@ function hit(p) {
     if (!inside(p, pad(bounds(s), 5 / z))) return false;
     const local = s.matrix ? mapPoint(matrixOf(s).inverse(), p) : p;
     if (s.t === "text") return inside(local, localBounds(s));
-    ctx.lineWidth = s.w + 10 / z;
+    ctx.lineWidth = s.matrix ? s.w : s.w + 10 / z;
     const r = path(s);
-    return (
+    if (
       ctx.isPointInStroke(r, ...local) ||
       (s.fill && ctx.isPointInPath(r, ...local))
-    );
+    )
+      return true;
+    if (!s.matrix) return false;
+    const world = new Path2D();
+    world.addPath(r, matrixOf(s));
+    ctx.lineWidth = 10 / z;
+    return ctx.isPointInStroke(world, ...p);
   });
   ctx.restore();
   return found;
@@ -342,7 +421,7 @@ function draw() {
   $("hint").textContent = selected.size
     ? drag?.kind === "rotate"
       ? Math.round(drag.angle) + "° · Shift 吸附 15° · Esc 取消"
-      : "已选 " + selected.size + " 项 · 拖动圆柄旋转 · 右键旋转或翻转"
+      : "已选 " + selected.size + " 项 · 拖方块缩放 · Shift 等比 · 拖圆柄旋转"
     : $("" + tool).title.split(" ")[0] +
       "　滚轮缩放 · 空格拖动平移 · V 框选 · F 全览";
   $("undo").disabled = !past.length;
@@ -351,15 +430,17 @@ function draw() {
   $("grid").classList.toggle("on", grid);
   $("fill").classList.toggle("on", fill);
   canvas.style.cursor =
-    drag?.kind === "pan" || drag?.kind === "rotate"
-      ? "grabbing"
-      : space || tool === "hand"
-        ? "grab"
-        : tool === "select"
-          ? "default"
-          : tool === "text"
-            ? "text"
-            : "crosshair";
+    drag?.kind === "resize"
+      ? drag.cursor
+      : drag?.kind === "pan" || drag?.kind === "rotate"
+        ? "grabbing"
+        : space || tool === "hand"
+          ? "grab"
+          : tool === "select"
+            ? "default"
+            : tool === "text"
+              ? "text"
+              : "crosshair";
 }
 function zoom(n, a = innerWidth / 2, b = innerHeight / 2) {
   if (drag) return;
@@ -491,11 +572,11 @@ canvas.onpointerdown = (e) => {
   };
   if (!pan) {
     if (tool === "select") {
-      if (handleAt(p)) {
-        const frame = selectionFrame();
+      const handle = handleAt(p);
+      if (handle) {
+        const { frame } = handle;
         Object.assign(drag, {
-          kind: "rotate",
-          frame,
+          ...handle,
           base: originals(),
           angle: 0,
           initial: Math.atan2(p[1] - frame.cy, p[0] - frame.cx),
@@ -529,7 +610,7 @@ canvas.onpointerdown = (e) => {
 };
 canvas.onpointermove = (e) => {
   if (!drag && tool === "select" && !space)
-    canvas.style.cursor = handleAt(point(e)) ? "grab" : "default";
+    canvas.style.cursor = handleAt(point(e))?.cursor ?? "default";
   if (!drag || drag.id !== e.pointerId) return;
   const p = point(e),
     [a, b] = drag.start,
@@ -545,6 +626,9 @@ canvas.onpointermove = (e) => {
       drag.right = false;
       x = e.clientX - drag.px;
       y = e.clientY - drag.py;
+      break;
+    case "resize":
+      resizeSelection(dx, dy, e.shiftKey);
       break;
     case "rotate": {
       const { cx, cy } = drag.frame;
@@ -602,10 +686,8 @@ function finish(e) {
   if (!drag || (e && e.pointerId !== drag.id)) return;
   if (e?.type === "pointerup") canvas.onpointermove(e);
   if (drag.obj && drag.kind !== "pen") {
-    const distance = Math.hypot(
-      drag.end[0] - drag.start[0],
-      drag.end[1] - drag.start[1],
-    ) * z;
+    const distance =
+      Math.hypot(drag.end[0] - drag.start[0], drag.end[1] - drag.start[1]) * z;
     if (distance < 2) items.pop();
     else if (e?.type === "pointerup") {
       selected = new Set([drag.obj]);
@@ -742,9 +824,12 @@ window.onkeydown = (e) => {
     menu.hidden = true;
     if (e.key === "Escape") return;
   }
-  if (e.key === "Escape" && drag?.kind === "rotate") {
-    items = JSON.parse(drag.before);
-    selected.clear();
+  if (e.key === "Escape" && ["resize", "rotate"].includes(drag?.kind)) {
+    const old = JSON.parse(drag.before);
+    items.forEach((s, i) => {
+      if (old[i].matrix) s.matrix = old[i].matrix;
+      else delete s.matrix;
+    });
     drag = null;
     render();
     return;
@@ -835,11 +920,7 @@ function validMatrix(m) {
   )
     return false;
   const [a, b, c, d] = m;
-  return (
-    Math.abs(Math.hypot(a, b) - 1) < 1e-6 &&
-    Math.abs(Math.hypot(c, d) - 1) < 1e-6 &&
-    Math.abs(a * c + b * d) < 1e-6
-  );
+  return Math.abs(a * d - b * c) > 0;
 }
 function valid(s) {
   return (

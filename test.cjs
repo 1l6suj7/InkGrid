@@ -31,9 +31,15 @@ const { chromium } = require("playwright-core"),
     };
     await drag(100, 120, 230, 300);
     assert(await p.evaluate(() => tool === "pen" && !selected.size));
-    const checkNewSelection = async () => assert(await p.evaluate(() =>
-      tool === "select" && selected.size === 1 && selected.has(items.at(-1))
-    ));
+    const checkNewSelection = async () =>
+      assert(
+        await p.evaluate(
+          () =>
+            tool === "select" &&
+            selected.size === 1 &&
+            selected.has(items.at(-1)),
+        ),
+      );
     await p.click("#rect");
     await p.mouse.click(360, 200);
     await check(1);
@@ -141,6 +147,18 @@ const { chromium } = require("playwright-core"),
     await contextAt(460, 330);
     await p.click('[data-flip="y"]', { timeout: 3000 });
     assert(await p.evaluate(() => items[1].matrix[3] === -1));
+    const selectionRect = () => p.evaluate(() => selectionFrame().rect);
+    const frame = await selectionRect();
+    await drag(frame[2], frame[3], frame[2] + 70, frame[3] + 40);
+    const resized = await selectionRect();
+    assert(
+      Math.abs(resized[0] - frame[0]) < 0.01 &&
+        Math.abs(resized[1] - frame[1]) < 0.01,
+    );
+    assert(
+      Math.abs(resized[2] - frame[2] - 70) < 1 &&
+        Math.abs(resized[3] - frame[3] - 40) < 1,
+    );
     const saved = await p.evaluate(() => snapshot());
     await p.click("#save");
     await p.click("#png");
@@ -169,6 +187,65 @@ const { chromium } = require("playwright-core"),
         origin,
       ),
     );
+    await p.reload();
+    await p.click("#rect");
+    await drag(200, 200, 400, 300);
+    const original = await selectionRect();
+    for (const i of [-1, 0, 1])
+      for (const j of [-1, 0, 1]) {
+        if (!i && !j) continue;
+        const px = 300 + 107.5 * i,
+          py = 250 + 57.5 * j;
+        await drag(px, py, px + 20 * i, py + 14 * j);
+        const expected = [
+          192.5 + (i < 0 ? -20 : 0),
+          192.5 + (j < 0 ? -14 : 0),
+          407.5 + (i > 0 ? 20 : 0),
+          307.5 + (j > 0 ? 14 : 0),
+        ];
+        assert(
+          (await selectionRect()).every(
+            (value, k) => Math.abs(value - expected[k]) < 0.001,
+          ),
+        );
+        await p.keyboard.press("Control+z");
+        await p.keyboard.press("Control+a");
+      }
+    await drag(408, 250, 508, 250);
+    const wide = await selectionRect();
+    assert(
+      wide.every(
+        (n, i) => Math.abs(n - [192.5, 192.5, 507.5, 307.5][i]) < 0.001,
+      ),
+    );
+    await p.keyboard.press("Control+z");
+    await p.keyboard.press("Control+a");
+    assert.deepEqual(await selectionRect(), original);
+    await p.keyboard.down("Shift");
+    await drag(193, 193, 130, 145);
+    await p.keyboard.up("Shift");
+    const scaled = await selectionRect();
+    assert(
+      Math.abs(
+        (scaled[2] - scaled[0] - 12) / (scaled[3] - scaled[1] - 12) - 203 / 103,
+      ) < 1e-6,
+    );
+    assert(
+      scaled[0] < original[0] && Math.abs(scaled[2] - original[2]) < 0.001,
+    );
+    await p.mouse.move(scaled[0], scaled[1]);
+    await p.mouse.down();
+    await p.mouse.move(250, 260);
+    await p.keyboard.press("Escape");
+    await p.mouse.up();
+    assert.deepEqual(await selectionRect(), scaled);
+    await p.evaluate(() => zoom(2, 300, 250));
+    const bottom = await p.evaluate(() => {
+      const f = selectionFrame();
+      return [f.cx * z + x, f.rect[3] * z + y];
+    });
+    await drag(...bottom, bottom[0], bottom[1] - 80);
+    assert(Math.abs((await selectionRect())[3] - scaled[3] + 43) < 1);
     assert.deepEqual(errors, []);
     console.log("PASS");
   } finally {

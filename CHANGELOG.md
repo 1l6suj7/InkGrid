@@ -1,3 +1,9 @@
+# InkGrid 1.2.2
+
+支持拖动选框的八个手柄调整大小，Shift 拖角保持比例。修复缩放后保存与重开画稿的校验。
+
+Resize selections with corner and edge handles. Hold Shift while dragging a corner to preserve proportions. Scaled drawings can be saved and reopened.
+
 # InkGrid 1.2.1
 
 拖绘完成后自动选中新图形。手绘画笔仍可连续绘制。
@@ -27,6 +33,7 @@ Create independent boards from the editor toolbar, tab context menu or New File 
 在 VS Code 里画图、框选、缩放和导出 PNG，支持保存可编辑画稿。
 
 Draw, select, zoom and export PNGs in VS Code. Save editable sketches locally.
+
 
 
 
