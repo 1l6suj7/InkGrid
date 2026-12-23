@@ -29,8 +29,21 @@ const send = (type, data) => api.postMessage({ type, data }),
     saveTimer = setTimeout(() => send("draft", data()), 160);
   };
 const snapshot = () => JSON.stringify(items);
+// Selection indices belong only to the matching item snapshot.
+function selectionIndices() {
+  const indices = [];
+  if (selected.size)
+    items.forEach((item, index) => {
+      if (selected.has(item)) indices.push(index);
+    });
+  return indices;
+}
+const historyState = () => ({
+  drawing: snapshot(),
+  indices: selectionIndices(),
+});
 function record(before) {
-  if (before === snapshot()) return;
+  if (before.drawing === snapshot()) return;
   past.push(before);
   if (past.length > 80) past.shift();
   future = [];
@@ -39,9 +52,11 @@ function record(before) {
 }
 function historyStep(from, to) {
   if (!from.length || drag) return;
-  to.push(snapshot());
-  items = JSON.parse(from.pop());
-  selected.clear();
+  to.push(historyState());
+  const { drawing, indices } = from.pop();
+  items = JSON.parse(drawing);
+  selected = new Set(indices.map((index) => items[index]));
+  if (selected.size) tool = "select";
   send("draft", data());
   render();
 }
@@ -516,7 +531,7 @@ function edit(s) {
 }
 entry.onblur = () => {
   if (typing && entry.value.trim()) {
-    const prev = snapshot();
+    const prev = historyState();
     typing.label = entry.value;
     if (!items.includes(typing)) items.push(typing);
     record(prev);
@@ -566,7 +581,7 @@ canvas.onpointerdown = (e) => {
     kind: pan ? "pan" : tool,
     px: e.clientX - x,
     py: e.clientY - y,
-    before: pan ? null : snapshot(),
+    before: pan ? null : historyState(),
     right: e.button === 2 && !space,
     origin: [e.clientX, e.clientY],
   };
@@ -592,6 +607,7 @@ canvas.onpointerdown = (e) => {
         } else {
           if (!selected.has(s) && !e.shiftKey) selected.clear();
           selected.add(s);
+          drag.before.indices = selectionIndices();
           drag.kind = "move";
         }
       } else {
@@ -707,7 +723,7 @@ canvas.onpointerup =
     finish;
 
 function change(fn) {
-  const before = snapshot();
+  const before = historyState();
   fn();
   record(before);
   render();
@@ -825,7 +841,7 @@ window.onkeydown = (e) => {
     if (e.key === "Escape") return;
   }
   if (e.key === "Escape" && ["resize", "rotate"].includes(drag?.kind)) {
-    const old = JSON.parse(drag.before);
+    const old = JSON.parse(drag.before.drawing);
     items.forEach((s, i) => {
       if (old[i].matrix) s.matrix = old[i].matrix;
       else delete s.matrix;
@@ -968,7 +984,7 @@ window.onmessage = ({ data: m }) => {
     send("invalid");
     return;
   }
-  const before = snapshot();
+  const before = historyState();
   items = d.items;
   selected.clear();
   x = d.x;

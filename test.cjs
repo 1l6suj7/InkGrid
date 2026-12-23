@@ -53,12 +53,29 @@ const { chromium } = require("playwright-core"),
     assert.deepEqual(await p.evaluate(() => items[1].p[0]), [350, 220]);
     await p.keyboard.press("Control+z");
     assert.deepEqual(await p.evaluate(() => items[1].p[0]), [310, 200]);
+    const selectedIndices = () =>
+      p.evaluate(() =>
+        [...selected].map((s) => items.indexOf(s)).sort((a, b) => a - b),
+      );
+    assert.deepEqual(await selectedIndices(), [0, 1]);
     await p.keyboard.press("Control+y");
-    await p.keyboard.press("Control+a");
+    assert.deepEqual(await selectedIndices(), [0, 1]);
     await p.keyboard.press("Control+d");
     await check(4);
     await p.keyboard.press("Delete");
     await check(2);
+    await p.keyboard.press("Control+z");
+    assert.deepEqual(await selectedIndices(), [2, 3]);
+    await p.keyboard.press("Control+z");
+    assert.deepEqual(await selectedIndices(), [0, 1]);
+    await p.keyboard.press("Control+y");
+    assert.deepEqual(await selectedIndices(), [2, 3]);
+    await p.keyboard.press("Control+y");
+    assert.deepEqual(await selectedIndices(), []);
+    await drag(350, 250, 370, 260);
+    assert.deepEqual(await selectedIndices(), [1]);
+    await p.click("#undo");
+    assert.deepEqual(await selectedIndices(), [1]);
     await p.mouse.move(300, 300);
     await p.mouse.wheel(0, -200);
     await p.waitForTimeout(150);
@@ -142,8 +159,9 @@ const { chromium } = require("playwright-core"),
     );
     await p.keyboard.press("Control+z");
     assert.equal(await p.evaluate(() => snapshot()), beforeFlip);
+    assert.deepEqual(await selectedIndices(), [0, 1]);
     await p.keyboard.press("Control+y");
-    await p.keyboard.press("Control+a");
+    assert.deepEqual(await selectedIndices(), [0, 1]);
     await contextAt(460, 330);
     await p.click('[data-flip="y"]', { timeout: 3000 });
     assert(await p.evaluate(() => items[1].matrix[3] === -1));
@@ -209,7 +227,7 @@ const { chromium } = require("playwright-core"),
           ),
         );
         await p.keyboard.press("Control+z");
-        await p.keyboard.press("Control+a");
+        await checkNewSelection();
       }
     await drag(408, 250, 508, 250);
     const wide = await selectionRect();
@@ -219,7 +237,7 @@ const { chromium } = require("playwright-core"),
       ),
     );
     await p.keyboard.press("Control+z");
-    await p.keyboard.press("Control+a");
+    await checkNewSelection();
     assert.deepEqual(await selectionRect(), original);
     await p.keyboard.down("Shift");
     await drag(193, 193, 130, 145);
