@@ -12,6 +12,10 @@ Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll 
 
 在 VS Code 中按 Ctrl+Shift+P，搜索「InkGrid: 打开画板」。也可以按 Ctrl+Alt+Shift+D，macOS 使用 Cmd+Option+Shift+D。
 
+## 新建画板
+
+点击编辑器右上角的铅笔图标，或在标签页右键菜单、文件 → 新建文件… 中选择「新建 InkGrid 画板」。每次新建都会打开独立的空白标签页。快捷键仍打开主画板。
+
 ## 绘图
 
 - P 画笔，E 整笔擦除，T 文字。输入文字后按回车确认，Esc 取消。用选择工具双击文字可以修改。
@@ -23,7 +27,7 @@ Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll 
 
 按 V 后点击笔画或轮廓选中，拖动空白处框选与选框相交的图形（按外接矩形判断）。Shift 加选，拖动选中的线条可整体移动。Delete 删除，Ctrl+A 全选，Ctrl+D 复制一份，Ctrl+C/X/V 使用画板内部剪贴板。Ctrl+Z 撤销，Ctrl+Y 重做。
 
-画板在当前 VS Code 配置中自动保留一份最近草稿，跨项目共用。点击软盘另存为 .inkgrid 文件，点击文件夹打开画稿，会替换当前内容，可撤销。建议重要画稿单独保存。图片按钮将全部内容导出为深色背景的 PNG，不含网格和选框。清空前会请你确认。
+每张有内容的画板都会在当前 VS Code 配置中独立保存草稿。关掉标签后，在命令面板运行「InkGrid: 打开草稿」找回。点击软盘另存为 .inkgrid 文件，点击文件夹打开画稿，会替换当前内容，可撤销。建议重要画稿单独保存。图片按钮将全部内容导出为深色背景的 PNG，不含网格和选框。清空前会请你确认。
 
 图标来自 Lucide，许可见 LUCIDE-LICENSE.txt。
 
@@ -36,7 +40,7 @@ Sketch with **P**, erase a whole stroke with **E**, or add text with **T**. Use 
 
 Scroll to zoom at the pointer. Drag with Space or the middle mouse button to pan. Press **V** and drag across objects to select them by their bounding boxes. Drag a selected stroke to move the group. Press **F** to fit the drawing or **G** to toggle the grid.
 
-One local draft is shared across projects in the current profile. Use the disk button to save separate editable `.inkgrid` files. Open the included `sine.inkgrid` example with the folder button. The image button exports the whole drawing to a dark PNG without grid lines.
+Click the pencil in the editor toolbar, right-click an editor tab or use File → New File… and select 新建 InkGrid 画板. Each new tab opens a blank board. Use InkGrid: 打开草稿 to reopen saved drafts. The keyboard shortcut opens the main board. Use the disk button to save separate editable `.inkgrid` files. Open the included `sine.inkgrid` example with the folder button. The image button exports the whole drawing to a dark PNG without grid lines.
 
 ## Development
 

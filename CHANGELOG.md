@@ -1,3 +1,9 @@
+# InkGrid 1.1.0
+
+从编辑器工具栏、标签页右键菜单或新建文件列表打开独立画板。通过「InkGrid: 打开草稿」恢复画稿。
+
+Create independent boards from the editor toolbar, tab context menu or New File picker. Reopen drafts from the Command Palette.
+
 # InkGrid 1.0.3
 
 在 VS Code 里画图、框选、缩放和导出 PNG，支持保存可编辑画稿。

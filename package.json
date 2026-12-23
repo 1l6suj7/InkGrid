@@ -2,7 +2,7 @@
   "name": "inkgrid-board",
   "displayName": "InkGrid · 方格画板",
   "publisher": "jnzg",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "在 VS Code 里随手画图、推导公式、梳理算法。滚动滚轮缩放，按住鼠标中键（滚轮）拖动画布。支持框选移动和 PNG 导出。 | Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll to zoom, hold the middle mouse button and drag to pan, move selected objects and export PNGs.",
   "engines": {
     "vscode": "^1.85.0"
@@ -16,6 +16,15 @@
       {
         "command": "inkgrid.open",
         "title": "InkGrid: 打开画板"
+      },
+      {
+        "command": "inkgrid.newBoard",
+        "title": "新建 InkGrid 画板",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "inkgrid.drafts",
+        "title": "InkGrid: 打开草稿"
       }
     ],
     "keybindings": [
@@ -24,7 +33,27 @@
         "key": "ctrl+alt+shift+d",
         "mac": "cmd+alt+shift+d"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "inkgrid.newBoard",
+          "group": "navigation@95"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "inkgrid.newBoard",
+          "group": "1_open@90"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "inkgrid.newBoard",
+          "group": "file@10"
+        }
+      ]
+    }
   },
   "icon": "icon.png",
   "license": "MIT",
