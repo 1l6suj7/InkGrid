@@ -1,4 +1,6 @@
-## InkGrid 1.1.0 · 方格画板
+## InkGrid 1.1.1 · 方格画板
+
+工具栏新增 8 个常用色。点击色块切换画笔颜色，或先框选图形再批量换色。彩色圆环可选自定义颜色。
 
 从编辑器右上角的铅笔图标、标签页右键菜单或「文件 → 新建文件…」打开新画板。每张画板都有独立的标签页和草稿。关闭后，可以在命令面板运行「InkGrid: 打开草稿」找回画稿。
 
@@ -8,11 +10,14 @@
 
 ## English
 
+Pick from eight new toolbar colors. Click a swatch to change the pen color or recolor a selection. Use the rainbow ring for a custom color.
+
 Create a board from the pencil icon in the editor toolbar, the tab context menu or File → New File… Each board has its own tab and draft. Use InkGrid: 打开草稿 in the Command Palette to reopen a draft.
 
 Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll to zoom. Hold the middle mouse button and drag to pan, or hold Space and drag with the left button. Press V to select and move multiple objects. Save editable drawings or export PNGs.
 
 Download **InkGrid.vsix** and choose **Install from VSIX** in the Extensions menu. Search for InkGrid in the Command Palette. Download **sine.inkgrid** and use the folder button to open the example. The toolbar is in Chinese.
+
 
 
 
