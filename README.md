@@ -12,12 +12,6 @@ Sketch diagrams, work through equations and trace algorithms in VS Code. Zoom, p
 
 在 VS Code 中按 Ctrl+Shift+P，搜索「InkGrid: 打开画板」。也可以按 Ctrl+Alt+Shift+D，macOS 使用 Cmd+Option+Shift+D。
 
-## 从本地版迁移 · Migration
-
-旧版 local-inkgrid 用户请先将草稿另存为 .inkgrid 文件，再禁用旧版，安装 jnzg.inkgrid-board 并打开画稿。两个版本的本地草稿彼此独立。
-
-Moving from local-inkgrid? Save your draft as an .inkgrid file, disable the old extension, then install jnzg.inkgrid-board and open the file. The two extensions store separate drafts.
-
 ## 绘图
 
 - P 画笔，E 整笔擦除，T 文字。输入文字后按回车确认，Esc 取消。用选择工具双击文字可以修改。
@@ -49,6 +43,5 @@ One local draft is shared across projects in the current profile. Use the disk b
 Use Node.js 22 with Edge on Windows or Chrome elsewhere. Run `npm ci`, `npm test` and `npm run package`. Open the project in VS Code and press F5 to launch an isolated extension development window. 
 
 MIT. Toolbar icons are from Lucide. See LUCIDE-LICENSE.txt.
-
 
 

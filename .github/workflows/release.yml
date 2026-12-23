@@ -36,6 +36,7 @@ jobs:
           name: InkGrid
       - run: |
           test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
-          gh release create "$GITHUB_REF_NAME" InkGrid.vsix sine.inkgrid --verify-tag --generate-notes
+          gh release create "$GITHUB_REF_NAME" InkGrid.vsix sine.inkgrid --verify-tag --title "InkGrid $GITHUB_REF_NAME · 方格画板" --notes-file release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+

@@ -8,3 +8,5 @@ node_modules/**
 *.vsix
 
 .vscode/**
+
+release-notes.md

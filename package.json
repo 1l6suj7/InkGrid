@@ -2,7 +2,7 @@
   "name": "inkgrid-board",
   "displayName": "InkGrid · 方格画板",
   "publisher": "jnzg",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "在 VS Code 里随手画图、推导公式、梳理算法。支持滚轮缩放、拖拽平移、框选移动和 PNG 导出。 | Sketch diagrams, work through equations and trace algorithms in VS Code. Zoom, pan, move multiple objects and export PNGs.",
   "engines": {
     "vscode": "^1.85.0"
