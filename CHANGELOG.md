@@ -1,3 +1,9 @@
+# InkGrid 1.2.1
+
+拖绘完成后自动选中新图形。手绘画笔仍可连续绘制。
+
+New shapes are selected on release. Freehand drawing remains continuous.
+
 # InkGrid 1.2.0
 
 选中图形后拖动手柄自由旋转，或右键旋转和翻转。支持多选、撤销和保存。
@@ -21,5 +27,6 @@ Create independent boards from the editor toolbar, tab context menu or New File 
 在 VS Code 里画图、框选、缩放和导出 PNG，支持保存可编辑画稿。
 
 Draw, select, zoom and export PNGs in VS Code. Save editable sketches locally.
+
 
 

@@ -30,10 +30,17 @@ const { chromium } = require("playwright-core"),
       await p.mouse.up({ button });
     };
     await drag(100, 120, 230, 300);
+    assert(await p.evaluate(() => tool === "pen" && !selected.size));
+    const checkNewSelection = async () => assert(await p.evaluate(() =>
+      tool === "select" && selected.size === 1 && selected.has(items.at(-1))
+    ));
     await p.click("#rect");
+    await p.mouse.click(360, 200);
+    await check(1);
+    assert(await p.evaluate(() => tool === "rect" && !selected.size));
     await drag(310, 200, 410, 350);
     await check(2);
-    await p.click("#select");
+    await checkNewSelection();
     await drag(54, 99, 480, 400);
     assert.equal(await p.evaluate(() => selected.size), 2);
     await drag(310, 230, 350, 250);
@@ -58,6 +65,7 @@ const { chromium } = require("playwright-core"),
     for (const t of ["ellipse", "line", "arrow", "diamond", "round"]) {
       await p.click("#" + t);
       await drag(500, 200, 730, 400);
+      await checkNewSelection();
     }
     await p.click("#text");
     await p.mouse.click(480, 510);
@@ -97,8 +105,7 @@ const { chromium } = require("playwright-core"),
     await p.reload();
     await p.click("#rect");
     await drag(300, 250, 500, 350);
-    await p.click("#select");
-    await p.mouse.click(300, 280);
+    await checkNewSelection();
     const contextAt = async (x, y) => p.mouse.click(x, y, { button: "right" });
     await contextAt(410, 330);
     await p.click('[data-angle="90"]', { timeout: 3000 });

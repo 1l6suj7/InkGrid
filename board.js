@@ -601,12 +601,17 @@ canvas.onpointermove = (e) => {
 function finish(e) {
   if (!drag || (e && e.pointerId !== drag.id)) return;
   if (e?.type === "pointerup") canvas.onpointermove(e);
-  if (
-    drag.obj &&
-    tool !== "pen" &&
-    Math.hypot(drag.end[0] - drag.start[0], drag.end[1] - drag.start[1]) * z < 2
-  )
-    items.pop();
+  if (drag.obj && drag.kind !== "pen") {
+    const distance = Math.hypot(
+      drag.end[0] - drag.start[0],
+      drag.end[1] - drag.start[1],
+    ) * z;
+    if (distance < 2) items.pop();
+    else if (e?.type === "pointerup") {
+      selected = new Set([drag.obj]);
+      tool = "select";
+    }
+  }
   const contextClick = drag.right && e?.type === "pointerup";
   if (drag.before) record(drag.before);
   else persist();
