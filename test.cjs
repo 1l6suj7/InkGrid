@@ -82,18 +82,86 @@ const { chromium } = require("playwright-core"),
     );
     await p.waitForTimeout(100);
     await check(8);
-    assert.equal(await p.locator("#palette button").count(),8);
+    assert.equal(await p.locator("#palette button").count(), 8);
     await p.click('#palette button[value="#ff7474"]');
     await p.click("#pen");
-    await drag(100,220,160,290);
-    assert.equal(await p.evaluate(()=>items.at(-1).color),"#ff7474");
+    await drag(100, 220, 160, 290);
+    assert.equal(await p.evaluate(() => items.at(-1).color), "#ff7474");
     await p.keyboard.press("Control+a");
     await p.click('#palette button[value="#ffdf69"]');
-    assert(await p.evaluate(()=>items.every(s=>s.color==="#ffdf69")));
+    assert(await p.evaluate(() => items.every((s) => s.color === "#ffdf69")));
     await p.keyboard.press("Control+z");
-    assert.equal(await p.evaluate(()=>items.at(-1).color),"#ff7474");
+    assert.equal(await p.evaluate(() => items.at(-1).color), "#ff7474");
     await p.locator("#color").fill("#abccdd");
-    assert.equal(await p.locator('#palette [aria-pressed="true"]').count(),0);
+    assert.equal(await p.locator('#palette [aria-pressed="true"]').count(), 0);
+    await p.reload();
+    await p.click("#rect");
+    await drag(300, 250, 500, 350);
+    await p.click("#select");
+    await p.mouse.click(300, 280);
+    const contextAt = async (x, y) => p.mouse.click(x, y, { button: "right" });
+    await contextAt(410, 330);
+    await p.click('[data-angle="90"]', { timeout: 3000 });
+    assert(
+      await p.evaluate(() => hit([350, 240]) === items[0] && !hit([300, 280])),
+    );
+    await drag(350, 240, 370, 260);
+    assert(await p.evaluate(() => hit([370, 260]) === items[0]));
+    const handle = await p.evaluate(() => selectionFrame().handle);
+    await p.keyboard.down("Shift");
+    await drag(...handle, 530, 211);
+    await p.keyboard.up("Shift");
+    assert(
+      await p.evaluate(
+        () => Math.abs(items[0].matrix[0] + Math.SQRT1_2) < 1e-6,
+      ),
+    );
+    await p.click("#text");
+    await p.mouse.click(550, 350);
+    await p.keyboard.type("InkGrid");
+    await p.keyboard.press("Enter");
+    await p.keyboard.press("Control+a");
+    const beforeFlip = await p.evaluate(() => snapshot());
+    await contextAt(460, 330);
+    await p.click('[data-flip="x"]', { timeout: 3000 });
+    assert(
+      await p.evaluate(() => items[1].matrix[0] === -1 && selected.size === 2),
+    );
+    await p.keyboard.press("Control+z");
+    assert.equal(await p.evaluate(() => snapshot()), beforeFlip);
+    await p.keyboard.press("Control+y");
+    await p.keyboard.press("Control+a");
+    await contextAt(460, 330);
+    await p.click('[data-flip="y"]', { timeout: 3000 });
+    assert(await p.evaluate(() => items[1].matrix[3] === -1));
+    const saved = await p.evaluate(() => snapshot());
+    await p.click("#save");
+    await p.click("#png");
+    await p.keyboard.press("Delete");
+    await check(0);
+    await p.evaluate(() =>
+      window.postMessage(
+        { type: "load", data: posts.find((m) => m.type === "save").data },
+        "*",
+      ),
+    );
+    await p.waitForFunction(() => items.length === 2);
+    assert.equal(await p.evaluate(() => snapshot()), saved);
+    assert(
+      await p.evaluate(() =>
+        posts.some((m) => m.type === "png" && m.data.startsWith("iVBOR")),
+      ),
+    );
+    const origin = await p.evaluate(() => x);
+    await drag(200, 230, 300, 280, "right");
+    assert(
+      await p.evaluate(
+        (old) =>
+          Math.abs(x - old - 100) < 0.01 &&
+          document.getElementById("transformMenu").hidden,
+        origin,
+      ),
+    );
     assert.deepEqual(errors, []);
     console.log("PASS");
   } finally {

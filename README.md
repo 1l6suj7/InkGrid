@@ -23,6 +23,10 @@ Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll 
 - 点击 8 个常用色块快速换色，或点击彩色圆环自定义颜色。数字设置线宽。油漆桶切换实心填充。选中图形后也可调整样式。
 - 滚轮以指针为中心缩放。空格加左键、中键、右键或 H 手形工具可拖动画布。F 显示全部内容，G 切换网格，点击缩放百分比恢复 100%。
 
+## 旋转与翻转
+
+按 V 选中或框选图形，拖动选框外的圆形手柄自由旋转。按住 Shift 以 15° 为步长旋转，Esc 取消。右键单击选区可顺时针或逆时针旋转 90°、旋转 180°、水平或垂直翻转。右键拖动仍可平移画布。
+
 ## 选择与保存
 
 按 V 后点击笔画或轮廓选中，拖动空白处框选与选框相交的图形（按外接矩形判断）。Shift 加选，拖动选中的线条可整体移动。Delete 删除，Ctrl+A 全选，Ctrl+D 复制一份，Ctrl+C/X/V 使用画板内部剪贴板。Ctrl+Z 撤销，Ctrl+Y 重做。
@@ -42,6 +46,8 @@ Sketch with **P**, erase a whole stroke with **E**, or add text with **T**. Use 
 
 Scroll to zoom at the pointer. Drag with Space or the middle mouse button to pan. Press **V** and drag across objects to select them by their bounding boxes. Drag a selected stroke to move the group. Press **F** to fit the drawing or **G** to toggle the grid.
 
+Drag the circular handle on a selection to rotate it. Hold Shift to snap to 15° increments or press Esc to cancel. Right-click the selection to rotate by 90° or 180°, or flip horizontally or vertically. Right-drag to pan.
+
 Click the pencil in the editor toolbar, right-click an editor tab or use File → New File… and select 新建 InkGrid 画板. Each new tab opens a blank board. Use InkGrid: 打开草稿 to reopen saved drafts. The keyboard shortcut opens the main board. Use the disk button to save separate editable `.inkgrid` files. Open the included `sine.inkgrid` example with the folder button. The image button exports the whole drawing to a dark PNG without grid lines.
 
 ## Development
@@ -49,6 +55,7 @@ Click the pencil in the editor toolbar, right-click an editor tab or use File �
 Use Node.js 22 with Edge on Windows or Chrome elsewhere. Run `npm ci`, `npm test` and `npm run package`. Open the project in VS Code and press F5 to launch an isolated extension development window. 
 
 MIT. Toolbar icons are from Lucide. See LUCIDE-LICENSE.txt.
+
 
 
 

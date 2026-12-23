@@ -60,7 +60,7 @@ const combine = ([a, b, c, d], [e, f, g, h]) => [
 const pad = ([a, b, c, d], n) => [a - n, b - n, c + n, d + n];
 const inside = ([x, y], [a, b, c, d]) => x >= a && x <= c && y >= b && y <= d;
 const font = (s) => 12 + 4 * s.w + "px sans-serif";
-function bounds(s) {
+function localBounds(s) {
   const [a, b] = s.p[0];
   if (s.t === "text") {
     ctx.font = font(s);
@@ -71,7 +71,147 @@ function bounds(s) {
     s.t === "arrow" ? Math.max(12, s.w * 4) : s.w / 2,
   );
 }
+// Keep paths editable in their original coordinate system.
+const matrixOf = (s) => new DOMMatrix(s.matrix);
+const mapPoint = ({ a, b, c, d, e, f }, [u, v]) => [
+  a * u + c * v + e,
+  b * u + d * v + f,
+];
+function bounds(s) {
+  const local = localBounds(s);
+  if (!s.matrix) return local;
+  const m = matrixOf(s),
+    [l, t, r, b] = local;
+  if (["pen", "arrow", "line"].includes(s.t)) {
+    const [u, v] = mapPoint(m, s.p[0]);
+    const rect = s.p.reduce(
+      (rect, p) => {
+        const [a, b] = mapPoint(m, p);
+        return combine(rect, [a, b, a, b]);
+      },
+      [u, v, u, v],
+    );
+    return pad(rect, s.t === "arrow" ? Math.max(12, s.w * 4) : s.w / 2);
+  }
+  const center = mapPoint(m, [(l + r) / 2, (t + b) / 2]);
+  const w = (r - l) / 2,
+    h = (b - t) / 2;
+  const extent =
+    s.t === "ellipse" ? Math.hypot : (a, b) => Math.abs(a) + Math.abs(b);
+  const dx = extent(m.a * w, m.c * h),
+    dy = extent(m.b * w, m.d * h);
+  return [center[0] - dx, center[1] - dy, center[0] + dx, center[1] + dy];
+}
 const all = (list) => list.map(bounds).reduce(combine);
+const menu = $("transformMenu");
+function selectionFrame() {
+  const rect = pad(all([...selected]), 6 / z);
+  const [l, t, r, b] = rect,
+    cx = (l + r) / 2,
+    cy = (t + b) / 2;
+  const below =
+    t * z + y - 42 <
+    document.querySelector("nav").getBoundingClientRect().bottom;
+  const edge = below ? b : t;
+  return { rect, cx, cy, edge, handle: [cx, edge + (below ? 32 : -32) / z] };
+}
+function handleAt(p) {
+  if (!selected.size) return false;
+  const [a, b] = selectionFrame().handle;
+  return Math.hypot(p[0] - a, p[1] - b) * z <= 14;
+}
+function drawSelection() {
+  const rotating = drag?.kind === "rotate";
+  const {
+    rect: [l, t, r, b],
+    cx,
+    cy,
+    edge,
+    handle: [hx, hy],
+  } = rotating ? drag.frame : selectionFrame();
+  ctx.save();
+  if (rotating) {
+    ctx.translate(cx, cy);
+    ctx.rotate((drag.angle * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+  }
+  ctx.setLineDash([5 / z, 3 / z]);
+  ctx.strokeRect(l, t, r - l, b - t);
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(cx, edge);
+  ctx.lineTo(hx, hy);
+  ctx.stroke();
+  ctx.fillStyle = "#202c40";
+  for (const a of [l, r])
+    for (const b0 of [t, b]) {
+      ctx.fillRect(a - 3 / z, b0 - 3 / z, 6 / z, 6 / z);
+      ctx.strokeRect(a - 3 / z, b0 - 3 / z, 6 / z, 6 / z);
+    }
+  ctx.translate(hx, hy);
+  ctx.scale(1 / z, 1 / z);
+  ctx.beginPath();
+  ctx.arc(0, 0, 12, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.stroke();
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0.4, 5.85);
+  ctx.lineTo(5, -7);
+  ctx.moveTo(5.45, -2.5);
+  ctx.lineTo(1, -2.5);
+  ctx.stroke();
+  ctx.restore();
+}
+function originals() {
+  return [...selected].map((s) => [s, matrixOf(s)]);
+}
+function transformGroup({ cx, cy }, base, degrees, flip) {
+  const op = new DOMMatrix()
+    .translate(cx, cy)
+    .rotate(degrees)
+    .scale(flip === "x" ? -1 : 1, flip === "y" ? -1 : 1)
+    .translate(-cx, -cy);
+  for (const [s, m] of base) {
+    const { a, b, c, d, e, f } = op.multiply(m);
+    s.matrix = [a, b, c, d, e, f];
+  }
+}
+function showMenu(e) {
+  const p = point(e);
+  if (!selected.size || !inside(p, selectionFrame().rect)) {
+    const s = hit(p);
+    if (!s) return;
+    choose("select");
+    selected = new Set([s]);
+  }
+  menu.hidden = false;
+  menu.style.left =
+    Math.max(0, Math.min(e.clientX, innerWidth - menu.offsetWidth)) + "px";
+  menu.style.top =
+    Math.max(0, Math.min(e.clientY, innerHeight - menu.offsetHeight)) + "px";
+  render();
+}
+menu.onclick = (e) => {
+  const btn = e.target.closest("button");
+  if (!btn || !selected.size) return;
+  menu.hidden = true;
+  change(() =>
+    transformGroup(
+      selectionFrame(),
+      originals(),
+      Number(btn.dataset.angle || 0),
+      btn.dataset.flip,
+    ),
+  );
+};
+window.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (!menu.contains(e.target)) menu.hidden = true;
+  },
+  true,
+);
 function path(s) {
   const r = new Path2D(),
     [p, q] = s.p,
@@ -113,6 +253,12 @@ function path(s) {
   return r;
 }
 function paint(g, s) {
+  g.save();
+  if (s.matrix) g.transform(...s.matrix);
+  paintLocal(g, s);
+  g.restore();
+}
+function paintLocal(g, s) {
   g.lineCap = g.lineJoin = "round";
   g.strokeStyle = g.fillStyle = s.color;
   g.lineWidth = s.w;
@@ -132,11 +278,13 @@ function hit(p) {
   ctx.lineCap = ctx.lineJoin = "round";
   const found = items.findLast((s) => {
     if (!inside(p, pad(bounds(s), 5 / z))) return false;
-    if (s.t === "text") return true;
+    const local = s.matrix ? mapPoint(matrixOf(s).inverse(), p) : p;
+    if (s.t === "text") return inside(local, localBounds(s));
     ctx.lineWidth = s.w + 10 / z;
     const r = path(s);
     return (
-      ctx.isPointInStroke(r, ...p) || (s.fill && ctx.isPointInPath(r, ...p))
+      ctx.isPointInStroke(r, ...local) ||
+      (s.fill && ctx.isPointInPath(r, ...local))
     );
   });
   ctx.restore();
@@ -188,13 +336,13 @@ function draw() {
     if (shade) ctx.fillRect(a, b, c - a, d - b);
     ctx.strokeRect(a, b, c - a, d - b);
   }
-  ctx.setLineDash([5 / z, 3 / z]);
-  for (const s of selected) outline(pad(bounds(s), 4 / z));
-  ctx.setLineDash([]);
+  if (selected.size) drawSelection();
   if (drag?.kind === "box") outline(box(drag.start, drag.end), true);
   $("zoom").textContent = Math.round(z * 100) + "%";
   $("hint").textContent = selected.size
-    ? "已选 " + selected.size + " 项 · 拖动移动 · Ctrl+D 复制 · Del 删除"
+    ? drag?.kind === "rotate"
+      ? Math.round(drag.angle) + "° · Shift 吸附 15° · Esc 取消"
+      : "已选 " + selected.size + " 项 · 拖动圆柄旋转 · 右键旋转或翻转"
     : $("" + tool).title.split(" ")[0] +
       "　滚轮缩放 · 空格拖动平移 · V 框选 · F 全览";
   $("undo").disabled = !past.length;
@@ -203,7 +351,7 @@ function draw() {
   $("grid").classList.toggle("on", grid);
   $("fill").classList.toggle("on", fill);
   canvas.style.cursor =
-    drag?.kind === "pan"
+    drag?.kind === "pan" || drag?.kind === "rotate"
       ? "grabbing"
       : space || tool === "hand"
         ? "grab"
@@ -244,6 +392,7 @@ function fit() {
   persist();
 }
 canvas.onwheel = (e) => {
+  menu.hidden = true;
   e.preventDefault();
   zoom(
     z *
@@ -255,7 +404,10 @@ canvas.onwheel = (e) => {
     e.clientY,
   );
 };
-canvas.oncontextmenu = (e) => e.preventDefault();
+canvas.oncontextmenu = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
 const point = (e) => [(e.clientX - x) / z, (e.clientY - y) / z];
 const shape = (p) => ({
   t: tool,
@@ -272,13 +424,12 @@ function choose(t) {
 }
 const entry = $("entry");
 function edit(s) {
+  const [u, v] = mapPoint(matrixOf(s), s.p[0]);
   typing = s;
   entry.value = s.label || "";
   entry.style.display = "block";
-  entry.style.left =
-    Math.max(0, Math.min(innerWidth - 254, s.p[0][0] * z + x)) + "px";
-  entry.style.top =
-    Math.max(0, Math.min(innerHeight - 40, s.p[0][1] * z + y)) + "px";
+  entry.style.left = Math.max(0, Math.min(innerWidth - 254, u * z + x)) + "px";
+  entry.style.top = Math.max(0, Math.min(innerHeight - 40, v * z + y)) + "px";
   entry.focus();
   entry.select();
 }
@@ -300,11 +451,17 @@ canvas.ondblclick = (e) => {
   }
 };
 function shift(list, dx, dy) {
-  for (const s of list)
+  for (const s of list) {
+    if (s.matrix) {
+      s.matrix[4] += dx;
+      s.matrix[5] += dy;
+      continue;
+    }
     for (const p of s.p) {
       p[0] += dx;
       p[1] += dy;
     }
+  }
 }
 function erase(p) {
   const s = hit(p);
@@ -329,9 +486,23 @@ canvas.onpointerdown = (e) => {
     px: e.clientX - x,
     py: e.clientY - y,
     before: pan ? null : snapshot(),
+    right: e.button === 2 && !space,
+    origin: [e.clientX, e.clientY],
   };
   if (!pan) {
     if (tool === "select") {
+      if (handleAt(p)) {
+        const frame = selectionFrame();
+        Object.assign(drag, {
+          kind: "rotate",
+          frame,
+          base: originals(),
+          angle: 0,
+          initial: Math.atan2(p[1] - frame.cy, p[0] - frame.cx),
+        });
+        render();
+        return;
+      }
       const s = hit(p);
       if (s) {
         if (e.shiftKey && selected.has(s)) {
@@ -357,6 +528,8 @@ canvas.onpointerdown = (e) => {
   render();
 };
 canvas.onpointermove = (e) => {
+  if (!drag && tool === "select" && !space)
+    canvas.style.cursor = handleAt(point(e)) ? "grab" : "default";
   if (!drag || drag.id !== e.pointerId) return;
   const p = point(e),
     [a, b] = drag.start,
@@ -364,9 +537,27 @@ canvas.onpointermove = (e) => {
     dy = p[1] - b;
   switch (drag.kind) {
     case "pan":
+      if (
+        drag.right &&
+        Math.hypot(e.clientX - drag.origin[0], e.clientY - drag.origin[1]) < 4
+      )
+        break;
+      drag.right = false;
       x = e.clientX - drag.px;
       y = e.clientY - drag.py;
       break;
+    case "rotate": {
+      const { cx, cy } = drag.frame;
+      let degrees =
+        ((Math.atan2(p[1] - cy, p[0] - cx) - drag.initial) * 180) / Math.PI;
+      degrees = ((degrees + 540) % 360) - 180;
+      drag.angle = e.shiftKey ? Math.round(degrees / 15) * 15 : degrees;
+      if (drag.angle || drag.changed) {
+        transformGroup(drag.frame, drag.base, drag.angle);
+        drag.changed = true;
+      }
+      break;
+    }
     case "box": {
       const [l, t, r, bottom] = box(drag.start, p);
       selected = new Set(drag.base);
@@ -416,9 +607,11 @@ function finish(e) {
     Math.hypot(drag.end[0] - drag.start[0], drag.end[1] - drag.start[1]) * z < 2
   )
     items.pop();
+  const contextClick = drag.right && e?.type === "pointerup";
   if (drag.before) record(drag.before);
   else persist();
   drag = null;
+  if (contextClick) showMenu(e);
   render();
 }
 canvas.onpointerup =
@@ -499,19 +692,29 @@ for (const [id, fn] of Object.entries(actions))
   $(id).onclick = () => {
     if (!drag) fn();
   };
-const palette = $("palette"), colorInput = $("color");
+const palette = $("palette"),
+  colorInput = $("color");
 function markColor() {
   for (const button of palette.children)
-    button.setAttribute("aria-pressed", String(button.value === colorInput.value));
+    button.setAttribute(
+      "aria-pressed",
+      String(button.value === colorInput.value),
+    );
 }
 function applyColor() {
   markColor();
-  if (selected.size) change(() => selected.forEach(s => s.color = colorInput.value));
+  if (selected.size)
+    change(() => selected.forEach((s) => (s.color = colorInput.value)));
 }
 for (const [name, hex] of [
-  ["白色", "#ffffff"], ["珊瑚红", "#ff7474"], ["橙色", "#ffa65c"],
-  ["亮黄", "#ffdf69"], ["薄荷绿", "#69e3a3"], ["天蓝", "#79baff"],
-  ["紫色", "#bd99ff"], ["粉色", "#ff92cb"],
+  ["白色", "#ffffff"],
+  ["珊瑚红", "#ff7474"],
+  ["橙色", "#ffa65c"],
+  ["亮黄", "#ffdf69"],
+  ["薄荷绿", "#69e3a3"],
+  ["天蓝", "#79baff"],
+  ["紫色", "#bd99ff"],
+  ["粉色", "#ff92cb"],
 ]) {
   const button = document.createElement("button");
   button.value = hex;
@@ -530,6 +733,17 @@ markColor();
 $("size").onchange = () =>
   change(() => selected.forEach((s) => (s.w = +$("size").value)));
 window.onkeydown = (e) => {
+  if (!menu.hidden) {
+    menu.hidden = true;
+    if (e.key === "Escape") return;
+  }
+  if (e.key === "Escape" && drag?.kind === "rotate") {
+    items = JSON.parse(drag.before);
+    selected.clear();
+    drag = null;
+    render();
+    return;
+  }
   if (typing) {
     if (!e.isComposing && ["Escape", "Enter"].includes(e.key)) {
       if (e.key === "Escape") typing = null;
@@ -601,14 +815,31 @@ window.onkeyup = (e) => {
   }
 };
 window.onblur = () => {
+  menu.hidden = true;
   space = false;
   finish();
   render();
 };
 window.onresize = render;
+function validMatrix(m) {
+  if (m === undefined) return true;
+  if (
+    !Array.isArray(m) ||
+    m.length !== 6 ||
+    !m.every((n) => Number.isFinite(n) && Math.abs(n) < 1e10)
+  )
+    return false;
+  const [a, b, c, d] = m;
+  return (
+    Math.abs(Math.hypot(a, b) - 1) < 1e-6 &&
+    Math.abs(Math.hypot(c, d) - 1) < 1e-6 &&
+    Math.abs(a * c + b * d) < 1e-6
+  );
+}
 function valid(s) {
   return (
     s &&
+    validMatrix(s.matrix) &&
     tools.slice(2).includes(s.t) &&
     s.t !== "eraser" &&
     typeof s.color === "string" &&

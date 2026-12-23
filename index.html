@@ -160,6 +160,26 @@
           display: none;
         }
       }
+      #transformMenu {
+        position: fixed;
+        width: min(188px, 100vw);
+        max-height: 100vh;
+        overflow: auto;
+        padding: 5px;
+        background: #242730;
+        border: 1px solid #484e5b;
+        border-radius: 10px;
+        box-shadow: 0 7px 28px #0007;
+      }
+      #transformMenu button {
+        width: 100%;
+        grid-template-columns: 28px 1fr;
+        justify-items: start;
+        font: inherit;
+        padding: 0 10px;
+      }
+      #transformMenu span {color: #95c8ff; font-size: 19px}
+      #transformMenu hr {border:0;border-top:1px solid #404550;margin:4px}
     </style>
   </head>
   <body>
@@ -569,6 +589,14 @@
       </button>
     </footer>
     <input id="entry" placeholder="输入文字，回车确认，Esc 取消" />
+    <div hidden id="transformMenu" role="group" aria-label="旋转与翻转">
+      <button data-angle="90"><span>↻</span>顺时针旋转 90°</button>
+      <button data-angle="-90"><span>↺</span>逆时针旋转 90°</button>
+      <button data-angle="180"><span>⟳</span>旋转 180°</button>
+      <hr>
+      <button data-flip="x"><span>↔</span>水平翻转</button>
+      <button data-flip="y"><span>↕</span>垂直翻转</button>
+    </div>
     <script nonce="NONCE" src="board.js"></script>
   </body>
 </html>

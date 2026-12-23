@@ -1,3 +1,9 @@
+# InkGrid 1.2.0
+
+选中图形后拖动手柄自由旋转，或右键旋转和翻转。支持多选、撤销和保存。
+
+Rotate selections with a drag handle or right-click to rotate and flip. Supports multiple objects, undo and saved drawings.
+
 # InkGrid 1.1.1
 
 新增 8 个常用色，支持一键更改选中图形的颜色。
@@ -15,4 +21,5 @@ Create independent boards from the editor toolbar, tab context menu or New File 
 在 VS Code 里画图、框选、缩放和导出 PNG，支持保存可编辑画稿。
 
 Draw, select, zoom and export PNGs in VS Code. Save editable sketches locally.
+
 
