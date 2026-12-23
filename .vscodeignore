@@ -1,0 +1,10 @@
+.github/**
+.gitignore
+test.cjs
+icon.svg
+package-lock.json
+sine.inkgrid
+node_modules/**
+*.vsix
+
+.vscode/**

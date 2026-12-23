@@ -1,0 +1,47 @@
+# InkGrid · 方格画板
+
+在 VS Code 里随手画图、推导公式、梳理算法。支持滚轮缩放、拖拽平移、框选移动和 PNG 导出。
+
+Sketch diagrams, work through equations and trace algorithms in VS Code. Zoom, pan, move multiple objects and export PNGs.
+
+[下载安装包 · Download VSIX](https://github.com/1l6suj7/InkGrid/releases/latest) · [English guide](#english)
+
+点击工具栏的文件夹按钮，打开发布页附带的 sine.inkgrid，即可编辑下面的示例。
+
+![InkGrid 画板中的单位圆和正弦曲线](preview.png)
+
+在 VS Code 中按 Ctrl+Shift+P，搜索「InkGrid: 打开画板」。也可以按 Ctrl+Alt+Shift+D，macOS 使用 Cmd+Option+Shift+D。
+
+## 绘图
+
+- P 画笔，E 整笔擦除，T 文字。输入文字后按回车确认，Esc 取消。用选择工具双击文字可以修改。
+- L 直线，A 箭头，R 矩形，O 椭圆。按住 Shift 可画正方形、正圆，或将直线和箭头限制在 45° 的倍数。工具栏另有圆角矩形和菱形。
+- 调色块和数字分别设置颜色与线宽。油漆桶切换实心填充。选中图形后也可调整样式。
+- 滚轮以指针为中心缩放。空格加左键、中键、右键或 H 手形工具可拖动画布。F 显示全部内容，G 切换网格，点击缩放百分比恢复 100%。
+
+## 选择与保存
+
+按 V 后点击笔画或轮廓选中，拖动空白处框选与选框相交的图形（按外接矩形判断）。Shift 加选，拖动选中的线条可整体移动。Delete 删除，Ctrl+A 全选，Ctrl+D 复制一份，Ctrl+C/X/V 使用画板内部剪贴板。Ctrl+Z 撤销，Ctrl+Y 重做。
+
+画板在当前 VS Code 配置中自动保留一份最近草稿，跨项目共用。点击软盘另存为 .inkgrid 文件，点击文件夹打开画稿，会替换当前内容，可撤销。建议重要画稿单独保存。图片按钮将全部内容导出为深色背景的 PNG，不含网格和选框。清空前会请你确认。
+
+图标来自 Lucide，许可见 LUCIDE-LICENSE.txt。
+
+
+## English
+
+Open **InkGrid** from the Command Palette or press **Ctrl+Alt+Shift+D** (macOS **Cmd+Option+Shift+D**). The toolbar is in Chinese.
+
+Sketch with **P**, erase a whole stroke with **E**, or add text with **T**. Use **L**, **A**, **R** and **O** for lines, arrows, rectangles and ellipses. Hold Shift to constrain proportions or snap angles to 45° increments.
+
+Scroll to zoom at the pointer. Drag with Space or the middle mouse button to pan. Press **V** and drag across objects to select them by their bounding boxes. Drag a selected stroke to move the group. Press **F** to fit the drawing or **G** to toggle the grid.
+
+One local draft is shared across projects in the current profile. Use the disk button to save separate editable `.inkgrid` files. Open the included `sine.inkgrid` example with the folder button. The image button exports the whole drawing to a dark PNG without grid lines.
+
+## Development
+
+Use Node.js 22 with Edge on Windows or Chrome elsewhere. Run `npm ci`, `npm test` and `npm run package`. Open the project in VS Code and press F5 to launch an isolated extension development window. 
+
+MIT. Toolbar icons are from Lucide. See LUCIDE-LICENSE.txt.
+
+

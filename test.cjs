@@ -1,0 +1,90 @@
+const { chromium } = require("playwright-core"),
+  assert = require("assert"),
+  fs = require("fs");
+(async () => {
+  const b = await chromium.launch({
+    channel: process.platform === "win32" ? "msedge" : "chrome",
+  });
+  try {
+    const p = await b.newPage({ viewport: { width: 980, height: 650 } });
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => {
+      if (m.type() === "error") console.log(m.text());
+    });
+    await p.addInitScript(() => {
+      window.posts = [];
+      window.acquireVsCodeApi = () => ({
+        postMessage: (m) => posts.push(structuredClone(m)),
+      });
+    });
+    await p.goto(
+      require("url").pathToFileURL(process.cwd() + "/index.html").href,
+    );
+    const check = async (n) =>
+      assert.equal(await p.evaluate(() => items.length), n);
+    const drag = async (x, y, u, v, button = "left") => {
+      await p.mouse.move(x, y);
+      await p.mouse.down({ button });
+      await p.mouse.move(u, v, { steps: 10 });
+      await p.mouse.up({ button });
+    };
+    await drag(100, 120, 230, 300);
+    await p.click("#rect");
+    await drag(310, 200, 410, 350);
+    await check(2);
+    await p.click("#select");
+    await drag(54, 99, 480, 400);
+    assert.equal(await p.evaluate(() => selected.size), 2);
+    await drag(310, 230, 350, 250);
+    assert.deepEqual(await p.evaluate(() => items[1].p[0]), [350, 220]);
+    await p.keyboard.press("Control+z");
+    assert.deepEqual(await p.evaluate(() => items[1].p[0]), [310, 200]);
+    await p.keyboard.press("Control+y");
+    await p.keyboard.press("Control+a");
+    await p.keyboard.press("Control+d");
+    await check(4);
+    await p.keyboard.press("Delete");
+    await check(2);
+    await p.mouse.move(300, 300);
+    await p.mouse.wheel(0, -200);
+    await p.waitForTimeout(150);
+    assert(
+      await p.evaluate(() => z > 1 && Math.abs((300 - x) / z - 300) < 0.001),
+    );
+    const old = await p.evaluate(() => x);
+    await drag(500, 200, 550, 250, "middle");
+    assert(Math.abs((await p.evaluate(() => x)) - old - 50) < 0.01);
+    for (const t of ["ellipse", "line", "arrow", "diamond", "round"]) {
+      await p.click("#" + t);
+      await drag(500, 200, 730, 400);
+    }
+    await p.click("#text");
+    await p.mouse.click(480, 510);
+    await p.keyboard.type("InkGrid");
+    await p.keyboard.press("Enter");
+    await check(8);
+    await p.click("#save");
+    await p.click("#png");
+    assert(
+      await p.evaluate(() =>
+        posts.some((m) => m.type === "png" && m.data.startsWith("iVBOR")),
+      ),
+    );
+    await p.click("#eraser");
+    await p.mouse.click(490, 519);
+    await check(7);
+    await p.evaluate(() =>
+      window.postMessage(
+        { type: "load", data: posts.find((m) => m.type === "save").data },
+        "*",
+      ),
+    );
+    await p.waitForTimeout(100);
+    await check(8);
+    assert.deepEqual(errors, []);
+    console.log("PASS");
+  } finally {
+    await b.close();
+  }
+})();

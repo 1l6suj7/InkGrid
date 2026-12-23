@@ -1,0 +1,54 @@
+{
+  "name": "inkgrid-board",
+  "displayName": "InkGrid · 方格画板",
+  "publisher": "local-inkgrid",
+  "version": "1.0.1",
+  "description": "在 VS Code 里随手画图、推导公式、梳理算法。支持滚轮缩放、拖拽平移、框选移动和 PNG 导出。 | Sketch diagrams, work through equations and trace algorithms in VS Code. Zoom, pan, move multiple objects and export PNGs.",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "inkgrid.open",
+        "title": "InkGrid: 打开画板"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "inkgrid.open",
+        "key": "ctrl+alt+shift+d",
+        "mac": "cmd+alt+shift+d"
+      }
+    ]
+  },
+  "icon": "icon.png",
+  "license": "MIT",
+  "keywords": [
+    "drawing",
+    "sketch",
+    "whiteboard",
+    "diagram",
+    "画板"
+  ],
+  "galleryBanner": {
+    "color": "#17191f",
+    "theme": "dark"
+  },
+  "scripts": {
+    "test": "node test.cjs",
+    "package": "vsce package --no-dependencies --githubBranch main"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "playwright-core": "1.66.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1l6suj7/InkGrid.git"
+  }
+}
