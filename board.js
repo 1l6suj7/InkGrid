@@ -499,8 +499,34 @@ for (const [id, fn] of Object.entries(actions))
   $(id).onclick = () => {
     if (!drag) fn();
   };
-$("color").onchange = () =>
-  change(() => selected.forEach((s) => (s.color = $("color").value)));
+const palette = $("palette"), colorInput = $("color");
+function markColor() {
+  for (const button of palette.children)
+    button.setAttribute("aria-pressed", String(button.value === colorInput.value));
+}
+function applyColor() {
+  markColor();
+  if (selected.size) change(() => selected.forEach(s => s.color = colorInput.value));
+}
+for (const [name, hex] of [
+  ["白色", "#ffffff"], ["珊瑚红", "#ff7474"], ["橙色", "#ffa65c"],
+  ["亮黄", "#ffdf69"], ["薄荷绿", "#69e3a3"], ["天蓝", "#79baff"],
+  ["紫色", "#bd99ff"], ["粉色", "#ff92cb"],
+]) {
+  const button = document.createElement("button");
+  button.value = hex;
+  button.title = name + " " + hex;
+  button.setAttribute("aria-label", name);
+  button.style.setProperty("--ink", hex);
+  button.onclick = () => {
+    if (drag) return;
+    colorInput.value = hex;
+    applyColor();
+  };
+  palette.append(button);
+}
+colorInput.onchange = applyColor;
+markColor();
 $("size").onchange = () =>
   change(() => selected.forEach((s) => (s.w = +$("size").value)));
 window.onkeydown = (e) => {

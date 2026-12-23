@@ -20,7 +20,7 @@ Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll 
 
 - P 画笔，E 整笔擦除，T 文字。输入文字后按回车确认，Esc 取消。用选择工具双击文字可以修改。
 - L 直线，A 箭头，R 矩形，O 椭圆。按住 Shift 可画正方形、正圆，或将直线和箭头限制在 45° 的倍数。工具栏另有圆角矩形和菱形。
-- 调色块和数字分别设置颜色与线宽。油漆桶切换实心填充。选中图形后也可调整样式。
+- 点击 8 个常用色块快速换色，或点击彩色圆环自定义颜色。数字设置线宽。油漆桶切换实心填充。选中图形后也可调整样式。
 - 滚轮以指针为中心缩放。空格加左键、中键、右键或 H 手形工具可拖动画布。F 显示全部内容，G 切换网格，点击缩放百分比恢复 100%。
 
 ## 选择与保存
@@ -36,6 +36,8 @@ Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll 
 
 Open **InkGrid** from the Command Palette or press **Ctrl+Alt+Shift+D** (macOS **Cmd+Option+Shift+D**). The toolbar is in Chinese.
 
+Choose one of eight swatches or click the rainbow ring for a custom color. Select objects first to recolor them together.
+
 Sketch with **P**, erase a whole stroke with **E**, or add text with **T**. Use **L**, **A**, **R** and **O** for lines, arrows, rectangles and ellipses. Hold Shift to constrain proportions or snap angles to 45° increments.
 
 Scroll to zoom at the pointer. Drag with Space or the middle mouse button to pan. Press **V** and drag across objects to select them by their bounding boxes. Drag a selected stroke to move the group. Press **F** to fit the drawing or **G** to toggle the grid.
@@ -47,5 +49,6 @@ Click the pencil in the editor toolbar, right-click an editor tab or use File �
 Use Node.js 22 with Edge on Windows or Chrome elsewhere. Run `npm ci`, `npm test` and `npm run package`. Open the project in VS Code and press F5 to launch an isolated extension development window. 
 
 MIT. Toolbar icons are from Lucide. See LUCIDE-LICENSE.txt.
+
 
 

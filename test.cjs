@@ -82,6 +82,18 @@ const { chromium } = require("playwright-core"),
     );
     await p.waitForTimeout(100);
     await check(8);
+    assert.equal(await p.locator("#palette button").count(),8);
+    await p.click('#palette button[value="#ff7474"]');
+    await p.click("#pen");
+    await drag(100,220,160,290);
+    assert.equal(await p.evaluate(()=>items.at(-1).color),"#ff7474");
+    await p.keyboard.press("Control+a");
+    await p.click('#palette button[value="#ffdf69"]');
+    assert(await p.evaluate(()=>items.every(s=>s.color==="#ffdf69")));
+    await p.keyboard.press("Control+z");
+    assert.equal(await p.evaluate(()=>items.at(-1).color),"#ff7474");
+    await p.locator("#color").fill("#abccdd");
+    assert.equal(await p.locator('#palette [aria-pressed="true"]').count(),0);
     assert.deepEqual(errors, []);
     console.log("PASS");
   } finally {

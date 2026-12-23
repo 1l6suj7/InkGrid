@@ -1,3 +1,9 @@
+# InkGrid 1.1.1
+
+新增 8 个常用色，支持一键更改选中图形的颜色。
+
+Choose from eight color swatches to draw or recolor a selection.
+
 # InkGrid 1.1.0
 
 从编辑器工具栏、标签页右键菜单或新建文件列表打开独立画板。通过「InkGrid: 打开草稿」恢复画稿。
@@ -9,3 +15,4 @@ Create independent boards from the editor toolbar, tab context menu or New File 
 在 VS Code 里画图、框选、缩放和导出 PNG，支持保存可编辑画稿。
 
 Draw, select, zoom and export PNGs in VS Code. Save editable sketches locally.
+

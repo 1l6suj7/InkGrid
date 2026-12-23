@@ -89,6 +89,37 @@
       input {
         width: 34px;
       }
+      #palette {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0 3px;
+      }
+      #palette button {
+        min-width: 22px;
+        padding: 0;
+      }
+      #palette button::after {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+      #palette button[aria-pressed="true"]::after {
+        box-shadow: 0 0 0 2px #242730, 0 0 0 3px var(--ink);
+      }
+      #color {
+        background: conic-gradient(#ff8585,#ffd76e,#73ebad,#79baff,#c399ff,#ff8585);
+        border-radius: 50%;
+        min-width: 22px;
+        width: 22px;
+        height: 22px;
+        padding: 3px;
+        margin: 0 4px;
+      }
+      #color::-webkit-color-swatch-wrapper {padding: 0}
       input::-webkit-color-swatch {
         border: 0;
         border-radius: 50%;
@@ -343,7 +374,7 @@
             d="m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33"
           />
         </svg></button
-      ><input type="color" id="color" value="#79baff" title="颜色" /><select
+      ><div id="palette" role="group" aria-label="常用颜色"></div><input type="color" id="color" value="#79baff" title="自定义颜色" aria-label="自定义颜色" /><select
         id="size"
         title="线宽"
       >
