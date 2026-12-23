@@ -1,8 +1,8 @@
 # InkGrid · 方格画板
 
-在 VS Code 里随手画图、推导公式、梳理算法。支持滚轮缩放、拖拽平移、框选移动和 PNG 导出。
+在 VS Code 里随手画图、推导公式、梳理算法。滚动滚轮缩放，按住鼠标中键（滚轮）拖动画布。支持框选移动和 PNG 导出。
 
-Sketch diagrams, work through equations and trace algorithms in VS Code. Zoom, pan, move multiple objects and export PNGs.
+Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll to zoom, hold the middle mouse button and drag to pan, move selected objects and export PNGs.
 
 [下载安装包 · Download VSIX](https://github.com/1l6suj7/InkGrid/releases/latest) · [English guide](#english)
 
