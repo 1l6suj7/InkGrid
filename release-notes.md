@@ -1,4 +1,6 @@
-## InkGrid · 方格画板
+## InkGrid 1.1.0 · 方格画板
+
+从编辑器右上角的铅笔图标、标签页右键菜单或「文件 → 新建文件…」打开新画板。每张画板都有独立的标签页和草稿。关闭后，可以在命令面板运行「InkGrid: 打开草稿」找回画稿。
 
 在 VS Code 里随手画图、推导公式、梳理算法。滚动滚轮缩放，按住鼠标中键（滚轮）拖动画布，也可以按住空格键并用左键拖动，按 V 框选并移动图形。支持本地草稿、可编辑画稿和 PNG 导出。
 
@@ -6,8 +8,11 @@
 
 ## English
 
+Create a board from the pencil icon in the editor toolbar, the tab context menu or File → New File… Each board has its own tab and draft. Use InkGrid: 打开草稿 in the Command Palette to reopen a draft.
+
 Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll to zoom. Hold the middle mouse button and drag to pan, or hold Space and drag with the left button. Press V to select and move multiple objects. Save editable drawings or export PNGs.
 
 Download **InkGrid.vsix** and choose **Install from VSIX** in the Extensions menu. Search for InkGrid in the Command Palette. Download **sine.inkgrid** and use the folder button to open the example. The toolbar is in Chinese.
+
 
 
