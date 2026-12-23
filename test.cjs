@@ -6,7 +6,10 @@ const { chromium } = require("playwright-core"),
     channel: process.platform === "win32" ? "msedge" : "chrome",
   });
   try {
-    const p = await b.newPage({ viewport: { width: 980, height: 650 } });
+    const context = await b.newContext({
+      viewport: { width: 980, height: 650 },
+    });
+    const p = await context.newPage();
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => {
@@ -264,6 +267,55 @@ const { chromium } = require("playwright-core"),
     });
     await drag(...bottom, bottom[0], bottom[1] - 80);
     assert(Math.abs((await selectionRect())[3] - scaled[3] + 43) < 1);
+    // Exercise the browser clipboard across two independently loaded boards.
+    await p.keyboard.press("Control+d");
+    await p.keyboard.press("Control+a");
+    const source = await p.evaluate(() => snapshot());
+    await p.keyboard.press("Control+c");
+    const dest = await p.context().newPage();
+    await dest.addInitScript(() => {
+      window.acquireVsCodeApi = () => ({ postMessage() {} });
+    });
+    await dest.goto(p.url());
+    await dest.evaluate(() => {
+      x = 3500;
+      y = -2400;
+      zoom(0.7);
+    });
+    await dest.keyboard.press("Control+v");
+    await dest.waitForFunction(() => items.length === 2, null, {
+      timeout: 3000,
+    });
+    assert(
+      await dest.evaluate(() => {
+        const { cx, cy } = selectionFrame();
+        return (
+          selected.size === 2 &&
+          tool === "select" &&
+          Math.abs(cx * z + x - innerWidth / 2) < 1 &&
+          Math.abs(cy * z + y - innerHeight / 2) < 80
+        );
+      }),
+    );
+    assert.deepEqual(
+      await dest.evaluate(() =>
+        items.map((s) => [s.color, s.matrix.slice(0, 4)]),
+      ),
+      JSON.parse(source).map((s) => [s.color, s.matrix.slice(0, 4)]),
+    );
+    await dest.keyboard.press("Control+v");
+    await dest.waitForFunction(() => items.length === 4, null, {
+      timeout: 3000,
+    });
+    await dest.keyboard.press("Control+z");
+    assert.equal(await dest.evaluate(() => items.length), 2);
+    await dest.keyboard.press("Control+x");
+    assert.equal(await dest.evaluate(() => items.length), 0);
+    await p.bringToFront();
+    await p.keyboard.press("Control+v");
+    await p.waitForFunction(() => items.length === 4, null, { timeout: 3000 });
+    await p.keyboard.press("Control+z");
+    assert.equal(await p.evaluate(() => snapshot()), source);
     assert.deepEqual(errors, []);
     console.log("PASS");
   } finally {

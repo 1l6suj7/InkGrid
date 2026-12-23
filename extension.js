@@ -66,6 +66,10 @@ exports.activate = (context) => {
     const html = fs.readFileSync(__dirname + "/index.html", "utf8");
     w.onDidReceiveMessage(async (m) => {
       try {
+        if (m.type === "clipTooLarge")
+          return v.window.showWarningMessage(
+            "选区太大，请分批复制。原图形已保留。",
+          );
         if (m.type === "invalid")
           return v.window.showErrorMessage("画稿格式错误，已保留当前画板");
         if (m.type === "ready")

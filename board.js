@@ -19,7 +19,7 @@ let items = [],
   space = false,
   drag = null,
   typing = null,
-  clip = [],
+  lastPaste = null,
   frame,
   saveTimer;
 const send = (type, data) => api.postMessage({ type, data }),
@@ -728,15 +728,76 @@ function change(fn) {
   record(before);
   render();
 }
-function paste(list) {
+const boardId = crypto.randomUUID();
+const clipboardPrefix = "InkGrid/1:";
+function copySelection(e) {
+  if (typing || drag || !selected.size || !e.clipboardData) return;
+  const payload = {
+    source: boardId,
+    id: crypto.randomUUID(),
+    items: items.filter((s) => selected.has(s)),
+  };
+  const raw = clipboardPrefix + JSON.stringify(payload);
+  if (raw.length > 32e6) {
+    e.preventDefault();
+    send("clipTooLarge");
+    return;
+  }
+  e.clipboardData.setData("text/plain", raw);
+  e.preventDefault();
+  if (e.type === "cut") remove();
+}
+window.addEventListener("copy", copySelection);
+window.addEventListener("cut", copySelection);
+window.addEventListener("paste", (e) => {
+  if (typing || drag || !e.clipboardData) return;
+  const raw = e.clipboardData.getData("text/plain");
+  if (!raw.startsWith(clipboardPrefix)) return;
+  e.preventDefault();
+  let payload;
+  try {
+    if (raw.length > 32e6) throw Error();
+    payload = JSON.parse(raw.slice(clipboardPrefix.length));
+    if (
+      !Array.isArray(payload.items) ||
+      !payload.items.length ||
+      typeof payload.id !== "string" ||
+      !payload.items.every(valid)
+    )
+      throw Error();
+  } catch {
+    send("invalid");
+    return;
+  }
+  const [l, t, r, b] = all(payload.items);
+  const cx = (l + r) / 2,
+    cy = (t + b) / 2;
+  const top = document.querySelector("nav").getBoundingClientRect().bottom;
+  const repeat =
+    lastPaste?.id === payload.id &&
+    lastPaste.x === x &&
+    lastPaste.y === y &&
+    lastPaste.z === z;
+  const centered =
+    payload.source !== boardId ||
+    !inside([cx * z + x, cy * z + y], [0, top, innerWidth, innerHeight - 60]);
+  const count = repeat ? lastPaste.count + 1 : centered ? 0 : 1;
+  const offset = (20 * count) / z;
+  paste(
+    payload.items,
+    offset + (centered ? (innerWidth / 2 - x) / z - cx : 0),
+    offset + (centered ? ((innerHeight + top - 60) / 2 - y) / z - cy : 0),
+  );
+  lastPaste = { id: payload.id, x, y, z, count };
+});
+function paste(list, dx = 20 / z, dy = 20 / z) {
   if (!list.length) return;
   change(() => {
     const copies = structuredClone(list);
-    shift(copies, 20 / z, 20 / z);
+    shift(copies, dx, dy);
     items.push(...copies);
     selected = new Set(copies);
     choose("select");
-    clip = structuredClone(copies);
   });
 }
 function remove() {
@@ -880,13 +941,7 @@ window.onkeydown = (e) => {
         selected = new Set(items);
         render();
       },
-      c: () => (clip = structuredClone([...selected])),
-      v: () => paste(clip),
       d: () => paste([...selected]),
-      x: () => {
-        clip = structuredClone([...selected]);
-        remove();
-      },
     }[k];
     if (fn) {
       e.preventDefault();

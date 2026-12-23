@@ -1,3 +1,9 @@
+# InkGrid 1.2.4
+
+支持跨画板和跨 VS Code 窗口复制、剪切和粘贴可编辑图形。
+
+Copy, cut and paste editable objects between boards and VS Code windows.
+
 # InkGrid 1.2.3
 
 撤销和重做时恢复对应的选区，支持单选和多选。
@@ -39,6 +45,7 @@ Create independent boards from the editor toolbar, tab context menu or New File 
 在 VS Code 里画图、框选、缩放和导出 PNG，支持保存可编辑画稿。
 
 Draw, select, zoom and export PNGs in VS Code. Save editable sketches locally.
+
 
 
 
