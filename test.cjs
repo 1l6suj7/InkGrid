@@ -50,9 +50,14 @@ const { chromium } = require("playwright-core"),
     await drag(310, 200, 410, 350);
     await check(2);
     await checkNewSelection();
+    await drag(360, 275, 390, 295);
+    assert.deepEqual(await p.evaluate(() => items[1].p[0]), [340, 220]);
+    await p.keyboard.press("Control+z");
+    await checkNewSelection();
     await drag(54, 99, 480, 400);
     assert.equal(await p.evaluate(() => selected.size), 2);
-    await drag(310, 230, 350, 250);
+    await drag(270, 230, 310, 250);
+    assert.deepEqual(await p.evaluate(() => items[0].p[0]), [140, 140]);
     assert.deepEqual(await p.evaluate(() => items[1].p[0]), [350, 220]);
     await p.keyboard.press("Control+z");
     assert.deepEqual(await p.evaluate(() => items[1].p[0]), [310, 200]);

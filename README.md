@@ -31,7 +31,7 @@ Sketch diagrams, work through equations and trace algorithms in VS Code. Scroll 
 
 ## 选择与保存
 
-按 V 后点击笔画或轮廓选中，拖动空白处框选与选框相交的图形（按外接矩形判断）。Shift 加选，拖动选中的线条可整体移动。Delete 删除，Ctrl+A 全选，Ctrl+D 复制一份，Ctrl+C/X/V 通过系统剪贴板复制、剪切和粘贴可编辑图形。可在不同画板和 VS Code 窗口之间使用，两个窗口都需要 InkGrid 1.2.4 或更高版本。跨画板粘贴会把图形放到当前视图中央。Ctrl+Z 撤销，Ctrl+Y 重做。
+按 V 后点击笔画或轮廓选中，拖动空白处框选与选框相交的图形（按外接矩形判断）。Shift 加选，拖动选框内部任意位置即可整体移动。Delete 删除，Ctrl+A 全选，Ctrl+D 复制一份，Ctrl+C/X/V 通过系统剪贴板复制、剪切和粘贴可编辑图形。可在不同画板和 VS Code 窗口之间使用，两个窗口都需要 InkGrid 1.2.4 或更高版本。跨画板粘贴会把图形放到当前视图中央。Ctrl+Z 撤销，Ctrl+Y 重做。
 
 每张有内容的画板都会在当前 VS Code 配置中独立保存草稿。关掉标签后，在命令面板运行「InkGrid: 打开草稿」找回。点击软盘另存为 .inkgrid 文件，点击文件夹打开画稿，会替换当前内容，可撤销。建议重要画稿单独保存。图片按钮将全部内容导出为深色背景的 PNG，不含网格和选框。清空前会请你确认。
 
@@ -46,7 +46,7 @@ Choose one of eight swatches or click the rainbow ring for a custom color. Selec
 
 Sketch with **P**, erase a whole stroke with **E**, or add text with **T**. Use **L**, **A**, **R** and **O** for lines, arrows, rectangles and ellipses. Hold Shift to constrain proportions or snap angles to 45° increments.
 
-Scroll to zoom at the pointer. Drag with Space or the middle mouse button to pan. Press **V** and drag across objects to select them by their bounding boxes. Drag a selected stroke to move the group. Press **F** to fit the drawing or **G** to toggle the grid.
+Scroll to zoom at the pointer. Drag with Space or the middle mouse button to pan. Press **V** and drag across objects to select them by their bounding boxes. Drag anywhere inside the selection box to move the group. Press **F** to fit the drawing or **G** to toggle the grid.
 
 Use Ctrl+C, Ctrl+X and Ctrl+V to transfer editable selections between InkGrid boards or VS Code windows through the system clipboard (InkGrid 1.2.4+ in both). Pasting into another board centers the selection in the current view. The clipboard holds InkGrid data as text, not an image.
 
@@ -59,6 +59,7 @@ Click the pencil in the editor toolbar, right-click an editor tab or use File �
 Use Node.js 22 with Edge on Windows or Chrome elsewhere. Run `npm ci`, `npm test` and `npm run package`. Open the project in VS Code and press F5 to launch an isolated extension development window. 
 
 MIT. Toolbar icons are from Lucide. See LUCIDE-LICENSE.txt.
+
 
 
 

@@ -164,7 +164,7 @@ function grips({ rect: [l, t, r, b], cx, cy }) {
     }
   return result;
 }
-function handleAt([x0, y0]) {
+function selectionTarget([x0, y0], shiftKey) {
   if (!selected.size) return;
   const frame = selectionFrame();
   const [a, b] = frame.handle;
@@ -174,6 +174,8 @@ function handleAt([x0, y0]) {
     ({ u, v }) => Math.max(Math.abs(x0 - u), Math.abs(y0 - v)) * z <= 6,
   );
   if (grip) return { kind: "resize", frame, ...grip };
+  if (!shiftKey && inside([x0, y0], frame.rect))
+    return { kind: "move", cursor: "move" };
 }
 function resizeSelection(dx, dy, locked) {
   const {
@@ -445,17 +447,19 @@ function draw() {
   $("grid").classList.toggle("on", grid);
   $("fill").classList.toggle("on", fill);
   canvas.style.cursor =
-    drag?.kind === "resize"
-      ? drag.cursor
-      : drag?.kind === "pan" || drag?.kind === "rotate"
-        ? "grabbing"
-        : space || tool === "hand"
-          ? "grab"
-          : tool === "select"
-            ? "default"
-            : tool === "text"
-              ? "text"
-              : "crosshair";
+    drag?.kind === "move"
+      ? "move"
+      : drag?.kind === "resize"
+        ? drag.cursor
+        : drag?.kind === "pan" || drag?.kind === "rotate"
+          ? "grabbing"
+          : space || tool === "hand"
+            ? "grab"
+            : tool === "select"
+              ? "default"
+              : tool === "text"
+                ? "text"
+                : "crosshair";
 }
 function zoom(n, a = innerWidth / 2, b = innerHeight / 2) {
   if (drag) return;
@@ -587,7 +591,12 @@ canvas.onpointerdown = (e) => {
   };
   if (!pan) {
     if (tool === "select") {
-      const handle = handleAt(p);
+      const handle = selectionTarget(p, e.shiftKey);
+      if (handle?.kind === "move") {
+        drag.kind = "move";
+        render();
+        return;
+      }
       if (handle) {
         const { frame } = handle;
         Object.assign(drag, {
@@ -626,7 +635,8 @@ canvas.onpointerdown = (e) => {
 };
 canvas.onpointermove = (e) => {
   if (!drag && tool === "select" && !space)
-    canvas.style.cursor = handleAt(point(e))?.cursor ?? "default";
+    canvas.style.cursor =
+      selectionTarget(point(e), e.shiftKey)?.cursor ?? "default";
   if (!drag || drag.id !== e.pointerId) return;
   const p = point(e),
     [a, b] = drag.start,
